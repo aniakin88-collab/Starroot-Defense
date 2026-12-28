@@ -60,3 +60,34 @@ This is a playable-scope starting point, not a commercial-grade release. Its val
 
 ### Immediate engineering implication
 Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
+
+## 2026-12-28 — Ambient orbital garden presentation pass
+
+### Branch and commit
+- Feature branch: `feature/ambient-garden-atmosphere` (based on `develop`).
+- Implementation commit: `aaeef8cb1f404d4a489ee5915cde625a456d8c1a`.
+- Follow-up documentation commit: recorded in the branch history after this entry.
+
+### Changed files
+- `index.html` — layered the non-interactive ambience canvas between the battlefield and modal UI; preserved the original gameplay canvas and pointer interaction.
+- `src/ambient-garden.js` — added a lightweight original orbital atmosphere layer: softly breathing colored motes, subtle center bloom, bounded device-pixel ratio, resize handling, visibility pause, and reduced-motion behavior.
+- `assets/ASSET_MANIFEST.md` — established seven original first-batch character briefs and separate designed/generated/committed/integrated/visually-verified states. Explicitly records that no binary artwork is present yet.
+
+### Asset state
+- New binary artwork generated: **no**.
+- Original artwork transferred/committed: **no**.
+- New runtime code committed: **yes**, `src/ambient-garden.js`.
+- Ambient effect integrated by script reference: **yes, source-level integration**.
+- Visually verified in a running browser: **no**.
+- Character art: seven briefs documented only; no sprites fabricated.
+
+### Verification performed
+- Inspected `docs/ART_DIRECTION.md`, `index.html`, repository tree, current `develop` tip, and recent commit history before editing.
+- Re-read the committed branch files and confirmed the new script is referenced after the existing game script and the new asset manifest is present.
+- Confirmed the feature branch commit is a fast-forward from the observed `develop` head.
+- Automated tests, browser execution, screenshots, and visual QA: **not available through the connected GitHub actions used in this pass; not run**. The repository tree at the inspected base had no `.github/workflows` CI definitions.
+- No deployment, publishing, paid service, or binary asset transfer was performed.
+
+### Limitations and next concrete task
+- The prototype remains a single HTML/Canvas vertical slice with procedural character geometry; this atmosphere layer is presentation polish, not production character art.
+- Next: create and inspect the seven original SVG character sprites from `assets/ASSET_MANIFEST.md`, commit their source files, then wire a small sprite renderer with procedural fallback and verify the result in a real browser at full and reduced gameplay scale.
