@@ -50,7 +50,10 @@ $('shovel').onclick=()=>{shovel=!shovel;selected=null;$('shovel').classList.togg
 $('start').onclick=()=>startWave();
 $('begin').onclick=()=>{$('overlay').style.display='none';started=true;startWave();last=performance.now();requestAnimationFrame(loop)};
 function startWave(){if(!started||running||wave>=totalWaves||ended)return;wave++;spawned=0;spawnTimer=0;running=true;say('Wave '+wave+' incoming — hold the lanes!');ui()}
-function laneForSpawn(waveNumber,spawnIndex){\n// A coprime stride visits every lane before repeating, while the wave offset changes the opening lane.\nreturn (spawnIndex*2+(waveNumber-1)*3)%rows;\n}\nfunction spawn(){const spawnIndex=spawned,lane=laneForSpawn(wave,spawnIndex),heavy=wave>=3&&spawnIndex%4===3;foes.push({x:W+30,y:top+lane*ch+ch*.56,lane,hp:heavy?260:125,max:heavy?260:125,speed:heavy?13:19,hit:0,phase:((wave*17+spawnIndex*11+lane*7)%31)/5});spawned++}
+function laneForSpawn(waveNumber,spawnIndex){
+// A coprime stride visits every lane before repeating, while the wave offset changes the opening lane.
+return (spawnIndex*2+(waveNumber-1)*3)%rows;
+}\nfunction spawn(){const spawnIndex=spawned,lane=laneForSpawn(wave,spawnIndex),heavy=wave>=3&&spawnIndex%4===3;foes.push({x:W+30,y:top+lane*ch+ch*.56,lane,hp:heavy?260:125,max:heavy?260:125,speed:heavy?13:19,hit:0,phase:((wave*17+spawnIndex*11+lane*7)%31)/5});spawned++}
 function fire(p){const d=defs.find(x=>x.id===p.id);if(p.id==='bloom'){p.age+=1/60;if(p.age>7){sun+=25;p.age=0;ui()}return}if(p.id==='thorn'){const target=foes.find(e=>e.lane===p.r&&e.x>left+p.c*cw);if(target&&p.fire<=0){shots.push({x:left+p.c*cw+65,y:top+p.r*ch+ch*.42,v:330,damage:38});p.fire=1.15}}}
 function update(dt){elapsed+=dt;plants.forEach(p=>{p.fire-=dt;if(p.id==='bloom'){p.age+=dt;if(p.age>7){sun+=25;p.age=0;ui()}}else if(p.id==='thorn'){const target=foes.find(e=>e.lane===p.r&&e.x>left+p.c*cw);if(target&&p.fire<=0){shots.push({x:left+p.c*cw+65,y:top+p.r*ch+ch*.43,v:350,damage:40});p.fire=1.05}}});
 if(running){spawnTimer-=dt;if(spawned<spawnCounts[wave-1]&&spawnTimer<=0){spawn();spawnTimer=Math.max(.85,2.1-wave*.19)}if(spawned>=spawnCounts[wave-1]&&foes.length===0){running=false;say(wave===totalWaves?'Perimeter secure!':'Wave clear. Prepare for the next incursion.');if(wave===totalWaves)win()}}
