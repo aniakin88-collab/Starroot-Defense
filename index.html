@@ -14,6 +14,9 @@ main{max-width:1180px;margin:auto;padding:8px 22px 28px}.toolbar{display:flex;al
 .card{border:1px solid #456d78;background:linear-gradient(145deg,#193b49,#102534);color:#eaf8ec;border-radius:12px;padding:9px 12px;min-width:112px;text-align:left;cursor:pointer;transition:.15s}.card:hover{border-color:#a1edbc;transform:translateY(-2px)}.card.selected{outline:2px solid var(--mint);background:#235344}.card:disabled{opacity:.42;cursor:not-allowed;transform:none}.card strong{display:block;font-size:13px}.card span{font-size:11px;color:#a8c7c6}.card em{float:right;color:var(--gold);font-style:normal;font-weight:800}
 button{font:inherit}.tool{border:1px solid #577d84;background:#152f3b;color:#d8eee5;border-radius:10px;padding:9px 14px;cursor:pointer}.tool.active{background:#75483f;border-color:#ffb19a}.tool:disabled{opacity:.45;cursor:not-allowed}
 .stage{position:relative;border:1px solid #4a7883;border-radius:18px;overflow:hidden;background:#081827;box-shadow:0 20px 60px #0008}.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,#4ad69b16,transparent 55%),linear-gradient(90deg,#102c3a,#102338);pointer-events:none}
+#game{z-index:1}
+.stage .ambience-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.stage>.overlay{z-index:3}
 canvas{display:block;width:100%;height:auto;position:relative;touch-action:manipulation}
 .below{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#9cb9bd;font-size:12px;padding:11px 3px;flex-wrap:wrap}.wavebar{height:7px;background:#1a3545;border-radius:99px;overflow:hidden;flex:1;min-width:100px}.wavebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#77e9a9,#ffe18a);transition:width .25s}
 .notice{color:#c2e7d4;min-height:20px}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#071521bb;backdrop-filter:blur(5px);padding:20px}.dialog{max-width:440px;text-align:center;background:linear-gradient(145deg,#1b4350,#102332);border:1px solid #8bc6a0;border-radius:20px;padding:25px;box-shadow:0 20px 80px #000a}.dialog h2{margin:0 0 8px;font-size:27px}.dialog p{color:#c0d9d2}.primary{background:linear-gradient(120deg,#b6f1b8,#f5d77e);color:#10272c;border:0;border-radius:11px;padding:11px 20px;font-weight:850;cursor:pointer}
@@ -74,4 +77,6 @@ ctx.fillStyle='#8ebcb3';ctx.font='12px system-ui';ctx.fillText('STARROOT CORE',l
 function loop(now){if(!started)return;const dt=Math.min(.04,(now-last)/1000||0);last=now;if(!ended){update(dt);draw();requestAnimationFrame(loop)}}
 draw();ui();
 })();
-</script></body></html>
+</script>
+<script src="src/ambient-garden.js" defer></script>
+</body></html>
