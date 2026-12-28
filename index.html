@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starroot Defense — Garden Perimeter</title>
+<style>
+:root{color-scheme:dark;--ink:#10202a;--panel:#132c3a;--line:#4b7880;--mint:#9ef0bd;--gold:#ffd978;--coral:#ff927e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#254d62 0,#101f35 54%,#080f20 100%);color:#edf8ef;font:15px/1.4 system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{max-width:1180px;margin:auto;padding:20px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;gap:13px;align-items:center}.sigil{width:48px;height:48px;border:2px solid #8ce2b4;border-radius:16px 16px 20px 20px;display:grid;place-items:center;color:#b8ffcc;font-size:25px;box-shadow:0 0 25px #67dba533,inset 0 0 18px #67dba522}
+h1{font-size:clamp(20px,3vw,29px);letter-spacing:.08em;margin:0;font-weight:850}.sub{color:#9bbac1;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{background:#102635cc;border:1px solid #47717b;border-radius:12px;padding:8px 13px;min-width:92px}.stat small{display:block;color:#9dbbc0;font-size:10px;text-transform:uppercase;letter-spacing:.12em}.stat b{font-size:19px;color:var(--gold)}
+main{max-width:1180px;margin:auto;padding:8px 22px 28px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}.cards{display:flex;gap:8px;flex-wrap:wrap}
+.card{border:1px solid #456d78;background:linear-gradient(145deg,#193b49,#102534);color:#eaf8ec;border-radius:12px;padding:9px 12px;min-width:112px;text-align:left;cursor:pointer;transition:.15s}.card:hover{border-color:#a1edbc;transform:translateY(-2px)}.card.selected{outline:2px solid var(--mint);background:#235344}.card:disabled{opacity:.42;cursor:not-allowed;transform:none}.card strong{display:block;font-size:13px}.card span{font-size:11px;color:#a8c7c6}.card em{float:right;color:var(--gold);font-style:normal;font-weight:800}
+button{font:inherit}.tool{border:1px solid #577d84;background:#152f3b;color:#d8eee5;border-radius:10px;padding:9px 14px;cursor:pointer}.tool.active{background:#75483f;border-color:#ffb19a}.tool:disabled{opacity:.45;cursor:not-allowed}
+.stage{position:relative;border:1px solid #4a7883;border-radius:18px;overflow:hidden;background:#081827;box-shadow:0 20px 60px #0008}.stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 110%,#4ad69b16,transparent 55%),linear-gradient(90deg,#102c3a,#102338);pointer-events:none}
+canvas{display:block;width:100%;height:auto;position:relative;touch-action:manipulation}
+.below{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#9cb9bd;font-size:12px;padding:11px 3px;flex-wrap:wrap}.wavebar{height:7px;background:#1a3545;border-radius:99px;overflow:hidden;flex:1;min-width:100px}.wavebar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#77e9a9,#ffe18a);transition:width .25s}
+.notice{color:#c2e7d4;min-height:20px}.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#071521bb;backdrop-filter:blur(5px);padding:20px}.dialog{max-width:440px;text-align:center;background:linear-gradient(145deg,#1b4350,#102332);border:1px solid #8bc6a0;border-radius:20px;padding:25px;box-shadow:0 20px 80px #000a}.dialog h2{margin:0 0 8px;font-size:27px}.dialog p{color:#c0d9d2}.primary{background:linear-gradient(120deg,#b6f1b8,#f5d77e);color:#10272c;border:0;border-radius:11px;padding:11px 20px;font-weight:850;cursor:pointer}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.stat{min-width:75px;padding:6px 9px}.card{min-width:98px;padding:8px}.toolbar{align-items:flex-start}}
+</style></head>
+<body>
+<header><div class="brand"><div class="sigil">✦</div><div><h1>STARROOT DEFENSE</h1><div class="sub">Orbital Garden · Perimeter Trial 01</div></div></div><div class="stats"><div class="stat"><small>Stardust</small><b id="sun">125</b></div><div class="stat"><small>Integrity</small><b id="base">5 / 5</b></div><div class="stat"><small>Wave</small><b id="wave">0 / 5</b></div></div></header>
+<main><div class="toolbar"><div class="cards" id="cards"></div><div><button class="tool" id="shovel">⌁ Remove</button> <button class="tool" id="start">Start wave</button></div></div>
+<div class="stage"><canvas id="game" width="1100" height="590" aria-label="Starroot Defense battlefield"></canvas><div class="overlay" id="overlay"><div class="dialog"><div style="font-size:38px">✦ 🌱 ✦</div><h2>Garden Perimeter</h2><p>Harvest stardust, cultivate defenders, and hold five lanes against the incoming survey crew. Each lane has one emergency pulse.</p><button class="primary" id="begin">Begin defense</button></div></div></div>
+<div class="below"><span id="status" class="notice">Select a sprout, then choose an open garden tile.</span><div class="wavebar"><i id="progress"></i></div><span id="enemies">Scanners: 0</span></div></main>
+<script>
+(()=>{
+'use strict';
+const cvs=document.getElementById('game'),ctx=cvs.getContext('2d'),$=id=>document.getElementById(id);
+const W=1100,H=590,rows=5,cols=9,left=118,top=86,cw=104,ch=91;
+const defs=[
+{id:'bloom',name:'Starbloom',role:'Stardust maker',cost:50,hp:90,cd:5},
+{id:'thorn',name:'Thornpod',role:'Lane shooter',cost:100,hp:110,cd:7},
+{id:'bulb',name:'Bulwark Bulb',role:'Living barricade',cost:75,hp:520,cd:8},
+{id:'nova',name:'Nova Pear',role:'Burst explosive',cost:125,hp:1,cd:18}
+];
+let plants=[],foes=[],shots=[],drops=[],mowers=Array(rows).fill(true),sun=125,integrity=5,wave=0,selected='thorn',shovel=false,running=false,started=false,spawned=0,kills=0,last=0,spawnTimer=0,elapsed=0,ended=false;
+const totalWaves=5,spawnCounts=[4,5,6,7,9];
+const cardRoot=$('cards');
+defs.forEach(d=>{const b=document.createElement('button');b.className='card';b.dataset.id=d.id;b.innerHTML='<strong>'+d.name+' <em>'+d.cost+'✦</em></strong><span>'+d.role+'</span>';b.onclick=()=>{selected=d.id;shovel=false;renderCards();$('shovel').classList.remove('active');$('status').textContent=d.name+' selected. Choose an open tile.'};cardRoot.appendChild(b)});
+function renderCards(){document.querySelectorAll('.card').forEach(b=>{const d=defs.find(x=>x.id===b.dataset.id);b.classList.toggle('selected',selected===d.id&&!shovel);b.disabled=sun<d.cost||ended})}
+function ui(){ $('sun').textContent=Math.floor(sun);$('base').textContent=integrity+' / 5';$('wave').textContent=wave+' / '+totalWaves;$('enemies').textContent='Scanners: '+foes.length;$('progress').style.width=((wave?((wave-1)/totalWaves*100)+(spawned/(spawnCounts[wave-1]||1))*20:0))+'%';renderCards()}
+function say(s){$('status').textContent=s}
+function cellAt(x,y){const c=Math.floor((x-left)/cw),r=Math.floor((y-top)/ch);return c>=0&&c<cols&&r>=0&&r<rows?{r,c}:null}
+function plantAt(r,c){return plants.find(p=>p.r===r&&p.c===c)}
+function addPlant(r,c,id){const d=defs.find(x=>x.id===id);if(sun<d.cost){say('Not enough stardust.');return}if(plantAt(r,c)){say('That tile is occupied.');return}sun-=d.cost;plants.push({id,r,c,hp:d.hp,max:d.hp,fire:0,age:0});if(id==='nova'){foes.filter(e=>Math.abs(e.y-(top+r*ch+ch/2))<ch*.85&&e.x>left+c*cw-30&&e.x<left+(c+3)*cw).forEach(e=>e.hp-=180);plants=plants.filter(p=>p.id!=='nova'||p.r!==r||p.c!==c)}say(d.name+' planted.');ui()}
+cvs.addEventListener('pointerdown',e=>{if(!started||ended)return;const rect=cvs.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height,cell=cellAt(x,y);if(!cell)return;const p=plantAt(cell.r,cell.c);if(shovel){if(p){plants=plants.filter(v=>v!==p);say('Sprout cleared.')}else say('No sprout on that tile.');return}if(p){say('Tile occupied.');return}addPlant(cell.r,cell.c,selected)});
+$('shovel').onclick=()=>{shovel=!shovel;selected=null;$('shovel').classList.toggle('active',shovel);renderCards();say(shovel?'Removal tool ready. Choose a planted tile.':'Select a defender.')};
+$('start').onclick=()=>startWave();
+$('begin').onclick=()=>{$('overlay').style.display='none';started=true;startWave();last=performance.now();requestAnimationFrame(loop)};
+function startWave(){if(!started||running||wave>=totalWaves||ended)return;wave++;spawned=0;spawnTimer=0;running=true;say('Wave '+wave+' incoming — hold the lanes!');ui()}
+function spawn(){const lane=Math.floor(Math.random()*rows),heavy=wave>=3&&spawned%4===3;foes.push({x:W+30,y:top+lane*ch+ch*.56,lane,hp:heavy?260:125,max:heavy?260:125,speed:heavy?13:19,hit:0,phase:Math.random()*6});spawned++}
+function fire(p){const d=defs.find(x=>x.id===p.id);if(p.id==='bloom'){p.age+=1/60;if(p.age>7){sun+=25;p.age=0;ui()}return}if(p.id==='thorn'){const target=foes.find(e=>e.lane===p.r&&e.x>left+p.c*cw);if(target&&p.fire<=0){shots.push({x:left+p.c*cw+65,y:top+p.r*ch+ch*.42,v:330,damage:38});p.fire=1.15}}}
+function update(dt){elapsed+=dt;plants.forEach(p=>{p.fire-=dt;if(p.id==='bloom'){p.age+=dt;if(p.age>7){sun+=25;p.age=0;ui()}}else if(p.id==='thorn'){const target=foes.find(e=>e.lane===p.r&&e.x>left+p.c*cw);if(target&&p.fire<=0){shots.push({x:left+p.c*cw+65,y:top+p.r*ch+ch*.43,v:350,damage:40});p.fire=1.05}}});
+if(running){spawnTimer-=dt;if(spawned<spawnCounts[wave-1]&&spawnTimer<=0){spawn();spawnTimer=Math.max(.85,2.1-wave*.19)}if(spawned>=spawnCounts[wave-1]&&foes.length===0){running=false;say(wave===totalWaves?'Perimeter secure!':'Wave clear. Prepare for the next incursion.');if(wave===totalWaves)win()}}
+shots.forEach(s=>s.x+=s.v*dt);shots=shots.filter(s=>s.x<W+20);
+shots.forEach(s=>{const e=foes.find(e=>Math.abs(e.y-s.y)<30&&Math.abs(e.x-s.x)<24);if(e){e.hp-=s.damage;s.x=W+100}});
+foes.forEach(e=>{const wall=plants.find(p=>p.r===e.lane&&p.c===Math.floor((e.x-left)/cw)&&p.id==='bulb');if(wall){wall.hp-=23*dt;e.x=Math.max(e.x, left+wall.c*cw+cw*.72);if(wall.hp<=0)plants=plants.filter(p=>p!==wall)}else e.x-=e.speed*dt;e.phase+=dt*4});
+foes=foes.filter(e=>{if(e.hp<=0){kills++;return false}if(e.x<left-12){if(mowers[e.lane]){mowers[e.lane]=false;foes.filter(f=>f.lane===e.lane).forEach(f=>f.hp=0);say('Emergency pulse cleared lane '+(e.lane+1)+'.')}else{integrity--;say('Garden core breached!');if(integrity<=0)lose()}return false}return true});
+if(foes.length===0){}ui()}
+function win(){ended=true;$('overlay').style.display='grid';$('overlay').innerHTML='<div class="dialog"><div style="font-size:40px">✧ 🌿 ✧</div><h2>Perimeter secure</h2><p>You held all five waves. This prototype milestone is complete.</p><button class="primary" id="again">Run trial again</button></div>';$('again').onclick=reset}
+function lose(){ended=true;$('overlay').style.display='grid';$('overlay').innerHTML='<div class="dialog"><div style="font-size:40px">☄</div><h2>Garden overrun</h2><p>The orbital garden needs a stronger defense.</p><button class="primary" id="again">Retry trial</button></div>';$('again').onclick=reset}
+function reset(){plants=[];foes=[];shots=[];sun=125;integrity=5;wave=0;spawned=0;kills=0;mowers=Array(rows).fill(true);running=false;ended=false;selected='thorn';shovel=false;$('overlay').style.display='none';$('shovel').classList.remove('active');started=true;renderCards();ui();say('Trial reset. Build your economy, then start wave one.');last=performance.now();requestAnimationFrame(loop)}
+function draw(){ctx.clearRect(0,0,W,H);const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#122d43');bg.addColorStop(1,'#091b2b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(let i=0;i<75;i++){const x=(i*173)%W,y=(i*97)%H;ctx.fillStyle=i%3?'#9ddfc044':'#f9d98b66';ctx.fillRect(x,y,2,2)}
+ctx.fillStyle='#8fc5c0';ctx.font='bold 13px system-ui';ctx.fillText('ORBITAL GREENHOUSE  /  SECTOR 01',left,38);
+for(let r=0;r<rows;r++){ctx.fillStyle=r%2?'#244a4b':'#285653';ctx.globalAlpha=.85;ctx.fillRect(left,top+r*ch,cols*cw-5,ch-5);ctx.globalAlpha=1;for(let c=0;c<cols;c++){ctx.strokeStyle='#8ed4a233';ctx.strokeRect(left+c*cw,top+r*ch,cw-5,ch-5)}ctx.fillStyle='#8ab7a7';ctx.font='11px system-ui';ctx.fillText('L-'+(r+1),44,top+r*ch+ch/2);if(mowers[r]){ctx.fillStyle='#e7c67b';ctx.fillText('✦',88,top+r*ch+ch/2+5)}else{ctx.fillStyle='#506e71';ctx.fillText('—',88,top+r*ch+ch/2+5)}}
+plants.forEach(p=>{const x=left+p.c*cw+cw/2,y=top+p.r*ch+ch*.54;ctx.save();ctx.translate(x,y);ctx.fillStyle='#071a20aa';ctx.beginPath();ctx.ellipse(0,25,29,8,0,0,Math.PI*2);ctx.fill();if(p.id==='bloom'){ctx.fillStyle='#f1ce72';ctx.beginPath();ctx.arc(0,-5,17,0,Math.PI*2);ctx.fill();for(let a=0;a<6;a++){ctx.fillStyle='#f59e8a';ctx.beginPath();ctx.arc(Math.cos(a*Math.PI/3)*20,Math.sin(a*Math.PI/3)*16-5,8,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#fff1b1';ctx.beginPath();ctx.arc(0,-5,8,0,7);ctx.fill()}else if(p.id==='thorn'){ctx.fillStyle='#5ed69a';ctx.beginPath();ctx.ellipse(0,0,21,26,-.2,0,7);ctx.fill();ctx.fillStyle='#b9f4c3';ctx.beginPath();ctx.arc(7,-7,7,0,7);ctx.fill();ctx.fillStyle='#153a3b';ctx.beginPath();ctx.arc(10,-7,3,0,7);ctx.fill();ctx.strokeStyle='#d4f6bc';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(13,3);ctx.lineTo(32,0);ctx.stroke()}else{ctx.fillStyle='#8eb8b0';ctx.beginPath();ctx.roundRect(-24,-25,48,49,12);ctx.fill();ctx.strokeStyle='#d7dfb2';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#203e43';ctx.fillRect(-11,-7,7,7);ctx.fillRect(5,-7,7,7)}ctx.restore();if(p.id==='bulb'){ctx.fillStyle='#172a2b';ctx.fillRect(x-22,y-36,44,4);ctx.fillStyle='#c8ed9d';ctx.fillRect(x-22,y-36,44*Math.max(0,p.hp/p.max),4)}});
+shots.forEach(s=>{ctx.fillStyle='#ffe58c';ctx.shadowColor='#ffe58c';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(s.x,s.y,6,0,7);ctx.fill();ctx.shadowBlur=0});
+foes.forEach(e=>{ctx.save();ctx.translate(e.x,e.y+Math.sin(e.phase)*3);ctx.fillStyle='#081722aa';ctx.beginPath();ctx.ellipse(0,24,22,7,0,0,7);ctx.fill();ctx.fillStyle='#c2d5ce';ctx.beginPath();ctx.roundRect(-15,-24,30,47,12);ctx.fill();ctx.fillStyle='#799c9b';ctx.beginPath();ctx.arc(0,-25,17,0,7);ctx.fill();ctx.fillStyle='#f2d58a';ctx.beginPath();ctx.arc(6,-26,4,0,7);ctx.fill();ctx.fillStyle='#152c3b';ctx.fillRect(-19,-43,38,12);ctx.fillStyle='#ff967c';ctx.fillRect(-19,-48,38,5);ctx.fillStyle='#263d48';ctx.fillRect(-16,31,9,9);ctx.fillRect(6,31,9,9);ctx.restore();ctx.fillStyle='#172b37';ctx.fillRect(e.x-17,e.y-52,34,4);ctx.fillStyle='#ff967c';ctx.fillRect(e.x-17,e.y-52,34*Math.max(0,e.hp/e.max),4)});
+ctx.fillStyle='#8ebcb3';ctx.font='12px system-ui';ctx.fillText('STARROOT CORE',left+cols*cw+10,top+ch*2.5);ctx.strokeStyle='#75d9ad';ctx.lineWidth=3;ctx.strokeRect(left+cols*cw+12,top+ch*2.5+12,40,40);ctx.fillStyle='#b8f5c4';ctx.font='24px serif';ctx.fillText('✦',left+cols*cw+20,top+ch*2.5+41);
+}
+function loop(now){if(!started)return;const dt=Math.min(.04,(now-last)/1000||0);last=now;if(!ended){update(dt);draw();requestAnimationFrame(loop)}}
+draw();ui();
+})();
+</script></body></html>
