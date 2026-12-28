@@ -60,3 +60,29 @@ This is a playable-scope starting point, not a commercial-grade release. Its val
 
 ### Immediate engineering implication
 Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
+
+
+## 2026-12-28 — Deterministic wave lane assignment
+
+### Engineering task
+Replace random enemy lane selection and random idle animation phase with repeatable values derived from the wave number and spawn index. This makes encounter reproduction, bug reports, balancing, and future simulation tests more reliable without changing the current enemy counts, health, speed, or heavy-enemy cadence.
+
+### Changed files
+- `index.html` — added `laneForSpawn(waveNumber, spawnIndex)`, using a stride of two across the five lanes (coprime to five) with a wave-dependent starting offset; spawn animation phase is now derived from wave, spawn index, and lane. Removed both `Math.random()` calls from enemy spawning.
+
+### Branch / commit
+- Branch: `feature/deterministic-wave-spawns`
+- Gameplay commit: `518ea4615f3f1acea8d66df79d00711c1850b87f`
+
+### Verification performed
+- Confirmed the expected spawn implementation existed before patching.
+- GitHub accepted the scoped file update on the feature branch.
+- Static inspection of the updated source is the only verification performed in this pass; a reread/diff check is still required before treating the increment as reviewed.
+
+### Checks not performed / limitations
+- No browser runtime, Node test runner, automated gameplay suite, typecheck, or production build was available through the connected GitHub actions in this pass.
+- No Actions workflow runs are currently recorded for the repository.
+- The prototype remains a single HTML file with procedural placeholder art; this change does not address architecture extraction, combat simulation tests, campaign, or production art.
+
+### Next concrete task
+Extract the simulation rules from the rendering/input shell into a small testable module, then add deterministic tests for lane coverage, spawn ordering, placement occupancy, resource spending, and wave completion before expanding the plant roster.
