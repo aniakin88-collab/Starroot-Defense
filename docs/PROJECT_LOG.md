@@ -43,3 +43,20 @@
 
 ### Quality assessment
 This is a playable-scope starting point, not a commercial-grade release. Its value is establishing an executable game loop in the new repository without importing the previous Replit implementation. Production quality still requires significant engineering, art, animation, audio, balance, accessibility, and device testing.
+
+
+## 2026-12-28 — Full-game scope expanded
+
+### Product-owner decisions
+- Expanded full-game target to at least 50 distinct playable plants.
+- Expanded campaign target to at least 25 handcrafted levels, with additional content welcome when quality supports it.
+- Clarified that the game should approach the functionality and strategic depth of a full-featured lane-defense title while preserving original Starroot IP.
+- Confirmed authority: user is Product Owner / Creative Director; ChatGPT is Lead Developer / Technical Director with final technical integration authority; Grok is the independent collaborating agent.
+
+### Repository updates
+- Updated README.md, docs/GAME_DESIGN.md, docs/ROADMAP.md, and docs/GROK_AGENT_HANDOFF.md.
+- Added docs/CHAT_DECISIONS.md as the shared record of latest user direction for both agents.
+- These are production targets, not claims that the current prototype already contains 50 plants or 25 levels.
+
+### Immediate engineering implication
+Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
