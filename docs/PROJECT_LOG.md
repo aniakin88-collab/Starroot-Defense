@@ -73,11 +73,12 @@ Replace random enemy lane selection and random idle animation phase with repeata
 ### Branch / commit
 - Branch: `feature/deterministic-wave-spawns`
 - Gameplay commit: `518ea4615f3f1acea8d66df79d00711c1850b87f`
+- Follow-up syntax-format correction: `a2ebaa6522500255fa94dfdcf806d067932aeb16`
 
 ### Verification performed
 - Confirmed the expected spawn implementation existed before patching.
 - GitHub accepted the scoped file update on the feature branch.
-- Static inspection of the updated source is the only verification performed in this pass; a reread/diff check is still required before treating the increment as reviewed.
+- Reread the committed source and inspected the GitHub commit diff: the helper is present as normal JavaScript lines, the spawn path no longer contains `Math.random()`, and the diff is limited to the intended spawn logic. A follow-up formatting correction was committed after review.
 
 ### Checks not performed / limitations
 - No browser runtime, Node test runner, automated gameplay suite, typecheck, or production build was available through the connected GitHub actions in this pass.
