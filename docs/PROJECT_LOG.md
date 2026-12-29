@@ -60,3 +60,36 @@ This is a playable-scope starting point, not a commercial-grade release. Its val
 
 ### Immediate engineering implication
 Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
+
+
+## 2026-12-29 — Resilient orbital ambience integration
+
+### Branch and commit trail
+- Feature branch: `feature/ambient-garden-resilience`, created from the observed `develop` branch.
+- This pass carries the ambient presentation layer onto a clean feature branch based on `develop`; the earlier atmosphere branch was not merged.
+- Implementation commits: see branch history; no changes were made to `develop` or `main`.
+
+### Changed files
+- `index.html` — integrated the non-interactive ambience canvas between the battlefield and overlay layers.
+- `src/ambient-garden.js` — added the original mote/bloom ambience renderer with a compatibility fallback when `ResizeObserver` or `matchMedia` is unavailable.
+- `assets/ASSET_MANIFEST.md` — carried forward seven original character design briefs and explicit evidence-based asset states.
+
+### Asset and integration state
+- Character briefs: designed/documented only.
+- Character image files generated: no.
+- Character images committed or integrated: no.
+- Ambient renderer source committed: yes.
+- Ambient renderer referenced by the page: yes, source-level integration.
+- Runtime/browser visual verification: not performed in this pass.
+
+### Verification performed
+- Inspected `docs/ART_DIRECTION.md`, current `develop` page source, existing atmosphere implementation, asset manifest, project log, and available branch/commit history.
+- Created this branch from `develop`; added the renderer, page integration, and manifest without modifying shared branches.
+- Re-read each changed file and checked that the page includes the ambience canvas stacking rules and script reference.
+- Automated tests, browser execution, screenshot capture, and CI: not available through the connected GitHub operations in this run; not run.
+- Public repository metadata currently reports visibility as `public`; this is not a source-code change and was not modified.
+
+### Limitations and next concrete task
+- The effect is integrated at source level only; actual appearance and pointer pass-through still need browser verification at desktop and mobile sizes, including reduced-motion mode.
+- The game remains a single HTML/Canvas prototype with procedural character geometry. No production character art is present.
+- Next: run the page in a browser, inspect the atmosphere layer and overlay/pointer behavior, then build the first original plant sprite (Starbloom) from the manifest and verify it at native and reduced gameplay scale.
