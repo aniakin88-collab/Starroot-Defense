@@ -60,3 +60,43 @@ This is a playable-scope starting point, not a commercial-grade release. Its val
 
 ### Immediate engineering implication
 Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
+
+
+## 2026-12-28 — GitHub QA baseline and structural regression coverage
+
+### Repository state inspected
+- Repository: `aniakin88-collab/Starroot-Defense`.
+- Default/stable branch: `main`; integration branch: `develop`.
+- QA branch: `qa/structural-regression-tests`.
+- Main and develop are not equivalent: main currently has only the project README, while develop contains the playable `index.html` prototype and expanded project documentation.
+- Repository metadata currently reports visibility as **public**, despite the task describing it as private. No visibility/settings changes were made.
+
+### Changes in this QA branch
+- `tests/prototype-structure.test.mjs` — four dependency-free Node.js structural regression tests:
+  1. Every JavaScript UI ID lookup maps to an existing HTML element.
+  2. Plant card IDs remain unique and costs remain positive.
+  3. Wave count matches the spawn schedule, with positive spawn counts.
+  4. Canvas dimensions contain the declared battlefield geometry.
+
+### Verification performed
+- Created the QA branch from `develop`; added the structural test file.
+- Re-read the develop prototype and design/roadmap/agent-handoff documents through GitHub.
+- Inspected the two visible commits on main and their diffs; the expanded prototype/handoff exists on develop, not main.
+- Inspected the latest main commit's combined commit status: no status contexts were reported.
+- **Not run:** `node --test tests/prototype-structure.test.mjs`, package-manager test scripts, typecheck, production build, browser interaction, or visual QA. The GitHub connector provides repository file/commit operations but no shell/runtime execution in this pass. Test definitions are not evidence of passing tests.
+- No package manifest was found at the repository root. No CI workflow was found at `.github/workflows/ci.yml`; this is not an exhaustive workflow inventory.
+
+### Known issues and release readiness
+- The develop prototype is a single-file canvas game with procedural placeholder shapes, not a versioned release candidate.
+- No root package manifest or established package-manager test/typecheck/build commands were found.
+- No automated gameplay suite or browser automation evidence was available in the inspected files.
+- Enemy lane/phase selection uses `Math.random()`, so runs are not deterministic yet.
+- Campaign and roster targets remain aspirational; the docs correctly distinguish goals from implemented content.
+- No release package was prepared; the project is not complete or sufficiently verified for release.
+- No gameplay code was changed in this pass; the branch adds structural regression coverage without changing runtime behavior.
+
+### Next concrete task
+Run the Node test suite in a Node-enabled environment, fix failures, then add deterministic simulation seams and behavior-level tests for placement, resource spending, enemy movement, lane emergency pulses, and wave completion. Add minimal CI once the runtime/test command is established. Reconcile branch visibility expectations with the repository owner before changing settings.
+
+### Safety
+No force-push, history rewrite, deletion, merge, release, deployment, paid service, or repository-setting change was performed.
