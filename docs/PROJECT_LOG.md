@@ -60,3 +60,31 @@ This is a playable-scope starting point, not a commercial-grade release. Its val
 
 ### Immediate engineering implication
 Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
+
+
+## 2026-12-29 — Extract deterministic lane rules for automated tests
+
+### Task and rationale
+Replaced random enemy lane assignment with a deterministic five-lane sequence and moved that rule into a small ES module shared by browser runtime and Node's built-in test runner. This makes encounter reproduction and lane coverage directly testable.
+
+### Changed files
+- `index.html` — load the game script as an ES module, import the shared lane rule, and replace random lane/animation selection with deterministic values.
+- `src/lane-rules.mjs` — validated lane assignment; five-lane waves use a stride coprime to five and a wave-dependent opening offset.
+- `tests/lane-rules.test.mjs` — cover lane coverage, wave offsets, repeatability, bounds, and invalid inputs using `node:test`.
+- `docs/PROJECT_LOG.md` — this record.
+
+### Branch / commit
+- Branch: `feature/testable-lane-rules`, based on `develop`.
+- Commit: see latest branch head after the sequential file commits below.
+
+### Verification performed
+- GitHub writes completed; final source, module, test, and log will be reread from this branch.
+- Static inspection is intended to confirm the game imports the exact helper covered by tests and no `Math.random()` remains in enemy spawning.
+
+### Checks not performed / limitations
+- Node test runner and browser execution are not available through this GitHub-only connector session; tests are authored but not claimed as passing.
+- No production build, visual playtest, or CI result is claimed.
+- Existing enemy counts, health, speed, and heavy-enemy cadence are preserved; lane distribution becomes predictable rather than random.
+
+### Next concrete task
+Extract and test placement/resource rules next: occupied-cell rejection, insufficient-resource rejection, and exact-cost spending. Then run `node --test tests/*.test.mjs` and complete a browser playtest when a permitted runtime is available.
