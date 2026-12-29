@@ -76,7 +76,7 @@ Prioritize scalable data-driven plant, enemy, level, loadout, and progression sy
 - Page integration: `ee5175cfd11fa2ffc185715dbda2f86940b36c79`.
 - Asset manifest: `fb6bfcc984552e8e8939d9c2df72375b7a13454d`.
 - This log update: `87e2cfef1fd70ab517457f2dea95fd429da9eb74`.
-- Branch head after this log correction: pending this commit.
+- Final branch head for this pass: `4a34443e35afeccf7850ebff412905123c6a6770`.
 
 ### Changed files
 - `index.html` — integrated the non-interactive ambience canvas between the battlefield and overlay layers.
