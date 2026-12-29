@@ -69,6 +69,15 @@ Prioritize scalable data-driven plant, enemy, level, loadout, and progression sy
 - This pass carries the ambient presentation layer onto a clean feature branch based on `develop`; the earlier atmosphere branch was not merged.
 - Implementation commits: see branch history; no changes were made to `develop` or `main`.
 
+
+
+### Exact commit references
+- Renderer source: `39256a918ba251527e5283342219950811425ba0`.
+- Page integration: `ee5175cfd11fa2ffc185715dbda2f86940b36c79`.
+- Asset manifest: `fb6bfcc984552e8e8939d9c2df72375b7a13454d`.
+- This log update: `87e2cfef1fd70ab517457f2dea95fd429da9eb74`.
+- Branch head after this log correction: pending this commit.
+
 ### Changed files
 - `index.html` — integrated the non-interactive ambience canvas between the battlefield and overlay layers.
 - `src/ambient-garden.js` — added the original mote/bloom ambience renderer with a compatibility fallback when `ResizeObserver` or `matchMedia` is unavailable.
