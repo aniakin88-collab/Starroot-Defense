@@ -60,3 +60,41 @@ This is a playable-scope starting point, not a commercial-grade release. Its val
 
 ### Immediate engineering implication
 Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
+
+
+## 2026-12-30 — Placement validation and atomic resource spending
+
+### Architecture inspected
+- The integration branch is a single-page canvas prototype with inline gameplay logic.
+- Plant placement and resource deduction were embedded in `addPlant`; validation and spending were not reusable or independently testable.
+- The roadmap prioritizes placement validation and economy correctness before content expansion.
+- Deterministic-lane work remains on separate feature branches and is not present in `develop`; this pass avoids duplicating it.
+
+### Changes committed
+- `src/placement-rules.mjs` — pure validation for integer grid coordinates, bounds, occupancy, and safe resource purchase results.
+- `tests/placement-rules.test.mjs` — Node built-in tests for valid/invalid coordinates, occupied cells, exact-cost purchases, insufficient balance, and invalid amounts.
+- `index.html` — loads the shared rules as an ES module and routes placement/resource deduction through them.
+- `docs/PROJECT_LOG.md` — this record.
+
+### Branch and commits
+- Branch: `feature/validated-placement-economy`, based on `develop`.
+- Module: `af20289a575461473b35a292e5ff26e12aef0101`.
+- Tests: `235c1063a7902b9dc6e7fa4d35e5881b4ba777a1`.
+- Gameplay integration: 87b9443eebfe84b1034cfb03945aa5d5c97517bd.
+- No merge, deployment, publication, paid service, or destructive operation performed.
+
+### Verification performed
+- Read the roadmap, project log, and full prototype source on `develop` before selecting the task.
+- Created a focused feature branch from `develop`.
+- Re-read source before applying anchored integration; expected anchors were present.
+- Test cases are authored but **not executed**: this connector session has no repository shell/runtime.
+- Browser playtest and production build were **not run**.
+- CI status for the new head has not yet been checked.
+
+### Limitations
+- Existing pointer handling resolves canvas coordinates to a valid cell; the shared validator adds a domain-level guard for future callers.
+- Purchase helper is pure and returns a proposed balance; caller applies it only after success.
+- This is an engineering increment, not a claim of balanced economy or production readiness.
+
+### Next concrete task
+Extract enemy lane/movement and defender collision rules into a deterministic simulation module; add tests for targeting, blocking, projectile hits, and lane breaches. Run Node tests and a browser smoke test in a trusted runtime before merging.

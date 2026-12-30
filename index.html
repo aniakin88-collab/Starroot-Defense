@@ -24,7 +24,8 @@ canvas{display:block;width:100%;height:auto;position:relative;touch-action:manip
 <main><div class="toolbar"><div class="cards" id="cards"></div><div><button class="tool" id="shovel">⌁ Remove</button> <button class="tool" id="start">Start wave</button></div></div>
 <div class="stage"><canvas id="game" width="1100" height="590" aria-label="Starroot Defense battlefield"></canvas><div class="overlay" id="overlay"><div class="dialog"><div style="font-size:38px">✦ 🌱 ✦</div><h2>Garden Perimeter</h2><p>Harvest stardust, cultivate defenders, and hold five lanes against the incoming survey crew. Each lane has one emergency pulse.</p><button class="primary" id="begin">Begin defense</button></div></div></div>
 <div class="below"><span id="status" class="notice">Select a sprout, then choose an open garden tile.</span><div class="wavebar"><i id="progress"></i></div><span id="enemies">Scanners: 0</span></div></main>
-<script>
+<script type="module">
+import { validatePlacement, purchaseResult } from "./src/placement-rules.mjs";
 (()=>{
 'use strict';
 const cvs=document.getElementById('game'),ctx=cvs.getContext('2d'),$=id=>document.getElementById(id);
@@ -44,7 +45,7 @@ function ui(){ $('sun').textContent=Math.floor(sun);$('base').textContent=integr
 function say(s){$('status').textContent=s}
 function cellAt(x,y){const c=Math.floor((x-left)/cw),r=Math.floor((y-top)/ch);return c>=0&&c<cols&&r>=0&&r<rows?{r,c}:null}
 function plantAt(r,c){return plants.find(p=>p.r===r&&p.c===c)}
-function addPlant(r,c,id){const d=defs.find(x=>x.id===id);if(sun<d.cost){say('Not enough stardust.');return}if(plantAt(r,c)){say('That tile is occupied.');return}sun-=d.cost;plants.push({id,r,c,hp:d.hp,max:d.hp,fire:0,age:0});if(id==='nova'){foes.filter(e=>Math.abs(e.y-(top+r*ch+ch/2))<ch*.85&&e.x>left+c*cw-30&&e.x<left+(c+3)*cw).forEach(e=>e.hp-=180);plants=plants.filter(p=>p.id!=='nova'||p.r!==r||p.c!==c)}say(d.name+' planted.');ui()}
+function addPlant(r,c,id){const d=defs.find(x=>x.id===id);const placement=validatePlacement({row:r,col:c,rows,cols,occupied:Boolean(plantAt(r,c))});if(!placement.ok){say(placement.reason==='occupied'?'That tile is occupied.':'Invalid garden tile.');return}const purchase=purchaseResult(sun,d.cost);if(!purchase.ok){say(purchase.reason==='insufficient-resources'?'Not enough stardust.':'Invalid resource amount.');return}sun=purchase.balance;plants.push({id,r,c,hp:d.hp,max:d.hp,fire:0,age:0});if(id==='nova'){foes.filter(e=>Math.abs(e.y-(top+r*ch+ch/2))<ch*.85&&e.x>left+c*cw-30&&e.x<left+(c+3)*cw).forEach(e=>e.hp-=180);plants=plants.filter(p=>p.id!=='nova'||p.r!==r||p.c!==c)}say(d.name+' planted.');ui()}
 cvs.addEventListener('pointerdown',e=>{if(!started||ended)return;const rect=cvs.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*H/rect.height,cell=cellAt(x,y);if(!cell)return;const p=plantAt(cell.r,cell.c);if(shovel){if(p){plants=plants.filter(v=>v!==p);say('Sprout cleared.')}else say('No sprout on that tile.');return}if(p){say('Tile occupied.');return}addPlant(cell.r,cell.c,selected)});
 $('shovel').onclick=()=>{shovel=!shovel;selected=null;$('shovel').classList.toggle('active',shovel);renderCards();say(shovel?'Removal tool ready. Choose a planted tile.':'Select a defender.')};
 $('start').onclick=()=>startWave();
