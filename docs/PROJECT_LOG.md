@@ -102,3 +102,37 @@ Prioritize scalable data-driven plant, enemy, level, loadout, and progression sy
 - The effect is integrated at source level only; actual appearance and pointer pass-through still need browser verification at desktop and mobile sizes, including reduced-motion mode.
 - The game remains a single HTML/Canvas prototype with procedural character geometry. No production character art is present.
 - Next: run the page in a browser, inspect the atmosphere layer and overlay/pointer behavior, then build the first original plant sprite (Starbloom) from the manifest and verify it at native and reduced gameplay scale.
+
+
+
+## 2026-12-30 — Combat impact feedback pass
+
+### Branch and commit
+- Feature branch: `feature/combat-impact-feedback`, created from `feature/ambient-garden-resilience` at `4a34443e35afeccf7850ebff412905123c6a6770`.
+- Source commits: `cf76c6fba9d08082a92bd400645b2627c78da59b` and `f343ebc6853859c7c0f59522670fa13fabc21341`.
+- This pass is isolated; no shared branch was moved and no history was rewritten.
+
+### Changed files
+- `index.html` — added a bounded, short-lived particle burst on projectile impacts and enemy defeats; impacts briefly brighten the enemy silhouette. Particles use the existing canvas renderer, update with simulation delta time, and are cleared on trial reset. No external art or dependencies were introduced.
+- `docs/PROJECT_LOG.md` — records scope, evidence, limitations, and next task.
+
+### Art and integration state
+- New binary artwork generated: no.
+- New binary artwork committed: no.
+- Combat VFX: procedurally rendered original canvas particles, source committed and integrated into the existing game update/draw loop.
+- Runtime visual verification: not performed. Do not describe the effect as visually approved.
+
+### Verification performed
+- Inspected `docs/ART_DIRECTION.md`, `assets/ASSET_MANIFEST.md`, `index.html`, `src/ambient-garden.js`, and the prior project log on the feature branch.
+- Reviewed the repository's branch list and available commit history. The repository integration branch is `develop`; the ambient presentation work remains isolated on its own feature branch.
+- Re-read the modified `index.html` after both source commits and confirmed the particle lifecycle, impact call sites, render pass, and reset cleanup are present.
+- Compared `develop` against `feature/ambient-garden-resilience`: six commits ahead, zero behind at the time of inspection.
+- No CI status checks or push-triggered workflow runs were returned for the ambient branch head. This connector session does not provide a browser runtime or shell, so syntax/build/test commands and manual gameplay were not run.
+
+### Limitations
+- Particle colors, density, readability at mobile scale, and frame-time impact still require in-browser inspection.
+- The game remains an early single-level canvas prototype with procedural unit geometry. The seven character entries remain designed/documented only; no production sprite is generated, committed, or integrated.
+- Repository metadata currently reports visibility as `public`, despite the requested private setup. This pass did not alter repository settings.
+
+### Next concrete task
+Run a browser playtest at desktop and narrow mobile widths. Inspect projectile hit readability, enemy defeat bursts, ambience layering, pointer input, and reduced-motion behavior; then tune or revert any effect that obscures combat or harms performance. Only after that should the first original Starbloom sprite move from designed to generated/committed/integrated/visually verified.
