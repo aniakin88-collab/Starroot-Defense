@@ -118,14 +118,15 @@ No force-push, history rewrite, deletion, merge, release, deployment, paid servi
 - Branch: `feature/node-test-ci`, created from `qa/structural-regression-tests` to include the existing structural test suite.
 - Package script commit: `bfa47784962e23892b7aabf7c014343d39c1ef13`.
 - CI workflow commit: `1e5c78c799ae50af88b95cf7e955d5203c923909`.
-- Project log commit: recorded after this entry is appended.
+- Project log commit: recorded in the final commit linked from this PR.
 - No merge, deployment, publication, paid service, destructive operation, or history rewrite performed.
 
 ### Verification performed
 - Confirmed the QA branch's existing `tests/prototype-structure.test.mjs` imports only Node built-ins and reads the root `index.html`.
 - Confirmed no root `package.json` and no `.github/workflows/ci.yml` were present on the inspected QA branch.
-- GitHub accepted both new files. Final reread and branch comparison are pending this commit sequence.
-- The CI workflow is configured but has **not yet run** in this pass; no test result is claimed.
+- GitHub accepted both new files; reread confirmed the exact package script and workflow content.
+- Compared with `develop`: 5 commits ahead, 0 behind; 4 changed paths (including the existing QA structural test inherited from the base branch).
+- Queried workflow runs for the final log commit: GitHub returned an empty run list. The workflow has **not run**, and no test result is claimed.
 - Node test execution, browser playtest, and production build were not available through the GitHub connector.
 
 ### Limitations
