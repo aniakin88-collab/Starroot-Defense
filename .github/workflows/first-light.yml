@@ -1,4 +1,4 @@
-name: First Light build validation
+name: Starroot Defense v0.3 build validation
 
 on:
   pull_request:
@@ -24,7 +24,7 @@ jobs:
           mkdir -p dist
           cp index.html dist/index.html
           cat > dist/PLAYTEST.txt <<'EOF'
-          STARROOT DEFENSE — FIRST LIGHT
+          STARROOT DEFENSE — FIRST LIGHT v0.3
           Open index.html in Chrome, Edge, or Firefox.
           Choose a plant card, then click a free tile.
           Collect glowing Stardust motes by clicking them.
@@ -34,7 +34,7 @@ jobs:
           EOF
       - uses: actions/upload-artifact@v4
         with:
-          name: starroot-first-light-playtest
+          name: starroot-first-light-v0.3-playtest
           path: dist/
           retention-days: 14
           if-no-files-found: error
