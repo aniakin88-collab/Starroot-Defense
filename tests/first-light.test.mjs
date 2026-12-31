@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+test("First Light build has a complete canvas and interface", () => {
+  assert.match(html, /<canvas id="game" width="1200" height="720"/);
+  for (const id of ["cards", "sun", "base", "wave", "progress", "overlay", "begin", "start", "shovel"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+});
+
+test("all five plant roles and six waves are present", () => {
+  for (const id of ["sun", "shot", "wall", "frost", "bomb"]) {
+    assert.match(html, new RegExp("id:'" + id + "'"));
+  }
+  assert.match(html, /const wavePlan=\[4,5,7,8,10,12\]/);
+});
+
+test("combat includes varied enemies, projectile effects and end states", () => {
+  for (const token of ["scout", "shield", "jet", "captain", "projectiles", "burst(", "function win()", "function lose()"]) {
+    assert.ok(html.includes(token), "missing combat feature: " + token);
+  }
+});
+
+test("stardust motes can be collected and the emergency lane defense is present", () => {
+  assert.match(html, /drops\.findIndex/);
+  assert.match(html, /mowers\[e\.lane\]/);
+});
