@@ -28,3 +28,14 @@ test("stardust motes can be collected and the emergency lane defense is present"
   assert.match(html, /drops\.findIndex/);
   assert.match(html, /mowers\[e\.lane\]/);
 });
+
+test("plant cards enforce independent recharge timers", () => {
+  assert.match(html, /cooldowns\[d\.id\]>0/);
+  assert.match(html, /cooldowns\[type\]=type==='sun'\?4/);
+  assert.match(html, /Object\.keys\(cooldowns\)/);
+});
+
+test("all planted defenders can be attacked and destroyed by lane enemies", () => {
+  assert.match(html, /p\.r===e\.lane&&p\.c===col/);
+  assert.match(html, /A defender was overrun/);
+});
