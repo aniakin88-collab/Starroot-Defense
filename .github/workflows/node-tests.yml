@@ -1,4 +1,4 @@
-name: Node tests
+name: Node tests and browser playtest build
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  test-and-package:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -21,3 +21,31 @@ jobs:
           node-version: 22
       - name: Run automated tests
         run: npm test
+      - name: Package browser playtest
+        run: |
+          mkdir -p dist
+          cp index.html dist/index.html
+          cat > dist/TESTING.txt <<'EOF'
+          STARROOT DEFENSE — BROWSER PLAYTEST
+          
+          Open index.html in a modern desktop browser (Chrome, Edge, Firefox).
+          This is the current prototype build from the develop integration branch.
+          
+          Current trial:
+          - 5 lanes x 9 columns
+          - 4 starter units: Starbloom, Thornpod, Bulwark Bulb, Nova Pear
+          - Stardust economy, placement/removal, five waves, emergency lane pulses
+          - Win, loss, and retry states
+          
+          Known prototype limitations:
+          - Procedural placeholder art; not final production assets.
+          - One trial level; campaign/loadout/progression are not implemented.
+          - This package is for playtesting, not commercial release.
+          EOF
+      - name: Upload browser playtest build
+        uses: actions/upload-artifact@v4
+        with:
+          name: starroot-browser-playtest
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
