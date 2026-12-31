@@ -24,7 +24,7 @@ test("plant card definitions have unique IDs and valid positive costs", () => {
 
 test("wave count and spawn schedule remain aligned", () => {
   const count = Number(html.match(/const totalWaves=(\d+)/)?.[1]);
-  const schedule = html.match(/const spawnCounts=\[([^\]]+)\]/)?.[1];
+  const schedule = html.match(/spawnCounts=\[([^\]]+)\]/)?.[1];
   assert.ok(Number.isInteger(count) && count > 0, "totalWaves must be a positive integer");
   assert.ok(schedule, "spawn schedule is required");
   const values = schedule.split(",").map((value) => Number(value.trim()));
