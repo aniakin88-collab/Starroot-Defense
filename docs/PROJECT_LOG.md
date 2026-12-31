@@ -100,3 +100,40 @@ Run the Node test suite in a Node-enabled environment, fix failures, then add de
 
 ### Safety
 No force-push, history rewrite, deletion, merge, release, deployment, paid service, or repository-setting change was performed.
+
+
+## 2026-12-31 — Establish a reproducible Node test command and CI
+
+### Architecture and roadmap review
+- Re-read `docs/ROADMAP.md`, `docs/GAME_DESIGN.md`, `docs/GROK_AGENT_HANDOFF.md`, the current `develop` prototype, and the existing QA structural test.
+- The roadmap explicitly calls for automated checks and a reproducible local workflow. The QA branch already contains a dependency-free `node:test` suite, but the repository had no root package manifest or workflow at `.github/workflows/ci.yml`.
+- Existing gameplay increments remain on their own draft PR branches; this change does not duplicate lane or placement implementation.
+
+### Changes committed
+- `package.json` — adds a single `npm test` script using Node's built-in test runner; no third-party dependencies added.
+- `.github/workflows/node-tests.yml` — runs the test script on pushes to develop/main/feature/qa branches and on pull requests targeting develop/main. Uses Node.js 22 and read-only repository permissions.
+- `docs/PROJECT_LOG.md` — records this workflow increment and its limitations.
+
+### Branch / commits
+- Branch: `feature/node-test-ci`, created from `qa/structural-regression-tests` to include the existing structural test suite.
+- Package script commit: `bfa47784962e23892b7aabf7c014343d39c1ef13`.
+- CI workflow commit: `1e5c78c799ae50af88b95cf7e955d5203c923909`.
+- Project log commit: recorded after this entry is appended.
+- No merge, deployment, publication, paid service, destructive operation, or history rewrite performed.
+
+### Verification performed
+- Confirmed the QA branch's existing `tests/prototype-structure.test.mjs` imports only Node built-ins and reads the root `index.html`.
+- Confirmed no root `package.json` and no `.github/workflows/ci.yml` were present on the inspected QA branch.
+- GitHub accepted both new files. Final reread and branch comparison are pending this commit sequence.
+- The CI workflow is configured but has **not yet run** in this pass; no test result is claimed.
+- Node test execution, browser playtest, and production build were not available through the GitHub connector.
+
+### Limitations
+- This branch is based on the QA test branch, not develop directly, so its pull request will include the existing structural test addition as well as the package/CI setup.
+- The workflow uses maintained major-version tags for the first-party GitHub checkout and setup-node actions; no third-party actions or dependencies were added.
+- Node tests currently validate prototype structure, not full gameplay simulation or rendering behavior.
+
+### Next concrete task
+- Run the newly configured workflow on this branch and fix any actual test failures.
+- After the deterministic-lane and placement/economy PRs are integrated, add their behavior tests to the same `npm test` suite and use CI results as merge evidence.
+- Continue extracting enemy movement, targeting, blocking, projectile collision, and lane-breach rules into deterministic testable modules.
