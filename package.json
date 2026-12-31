@@ -1,8 +1,8 @@
 {
   "name": "starroot-defense",
   "private": true,
-  "version": "0.2.0",
-  "description": "Starroot Defense browser playtest",
+  "version": "0.3.0",
+  "description": "Starroot Defense — First Light v0.3 development playtest",
   "scripts": {
     "test": "node --test tests/*.test.mjs"
   }
