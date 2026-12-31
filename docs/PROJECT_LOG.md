@@ -98,3 +98,29 @@ Prioritize scalable data-driven plant, enemy, level, loadout, and progression sy
 
 ### Next concrete task
 Extract enemy lane/movement and defender collision rules into a deterministic simulation module; add tests for targeting, blocking, projectile hits, and lane breaches. Run Node tests and a browser smoke test in a trusted runtime before merging.
+
+
+## 2026-12-30 — Follow-up QA review of placement/economy increment
+
+### Current branch and review state
+- Rechecked the live branch inventory. The focused placement/economy work is on `feature/validated-placement-economy`; the similarly named singular `feature/validate-placement-economy` does not exist.
+- Pull request #3, **Engineering: validate plant placement and resource spending**, is open as a draft and targets `develop`.
+- Compared `feature/validated-placement-economy` with `develop`: 4 commits ahead, 0 behind; four changed files (`docs/PROJECT_LOG.md`, `index.html`, `src/placement-rules.mjs`, `tests/placement-rules.test.mjs`).
+- Current integration commit: `87b9443eebfe84b1034cfb03945aa5d5c97517bd`.
+
+### Follow-up verification
+- Re-read the complete placement helper, its Node test file, the integrated `index.html` entry point, and this log from the feature branch.
+- Confirmed that the browser entry is now an ES module and imports the shared placement/economy helper.
+- Queried the combined commit status for `87b9443eebfe84b1034cfb03945aa5d5c97517bd`: GitHub returned an empty status list; no CI/status contexts were reported.
+- **Not run:** `node --test tests/placement-rules.test.mjs`, any full test suite, typecheck, production build, browser interaction, or manual gameplay. The GitHub connector in this pass exposes repository operations and status metadata, not a trusted shell/browser runtime.
+- The five authored tests cover valid placement, occupied/out-of-bounds and malformed coordinates, exact-cost purchases, and insufficient/invalid resource amounts. They remain unexecuted; do not describe them as passing.
+
+### QA assessment and limitations
+- The scoped change is internally consistent on reread, and the feature branch has no reported divergence from `develop`.
+- No runtime defect can be declared fixed until the test file and browser path are executed in a Node-enabled environment.
+- No CI workflow was found at the previously queried `.github/workflows/ci.yml` path. This is not an exhaustive proof that the repository has no workflow under another filename.
+- No package manifest or reproducible root test/typecheck/build command has been established in the inspected baseline. The repository still lacks verified release evidence.
+- Repository visibility must be confirmed from authoritative repository settings before relying on the word “private”; no visibility setting was changed in this pass.
+
+### Next concrete task
+Run `node --test tests/placement-rules.test.mjs` in a trusted Node environment, then add a minimal `package.json` test script and GitHub Actions workflow only after checking the complete repository tree and existing workflow configuration. Follow with a browser smoke test of placement, occupied-tile rejection, insufficient-stardust rejection, and Nova Pear consumption. Keep PR #3 unmerged until these checks are recorded.
