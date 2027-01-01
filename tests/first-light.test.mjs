@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { Script } from "node:vm";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
@@ -38,4 +39,10 @@ test("plant cards enforce independent recharge timers", () => {
 test("all planted defenders can be attacked and destroyed by lane enemies", () => {
   assert.match(html, /p\.r===e\.lane&&p\.c===col/);
   assert.match(html, /A defender was overrun/);
+});
+
+test("inline browser JavaScript parses without syntax errors", () => {
+  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+  assert.ok(match, "expected one inline game script");
+  assert.doesNotThrow(() => new Script(match[1], { filename: "index.html:inline-script" }));
 });
