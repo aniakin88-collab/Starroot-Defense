@@ -32,7 +32,8 @@ const plantsDef=[
 {id:'bomb',name:'Nova Pod',role:'Area burst',cost:150,hp:1,rate:0,icon:'🍐',color:'#ff9c78',desc:'Detonates in a 3×3 area'}
 ];
 const wavePlan=[4,5,7,8,10,12];
-let cooldowns={sun:0,shot:0,wall:0,frost:0,bomb:0};\nlet sun=175,integrity=5,wave=0,plants=[],enemies=[],projectiles=[],particles=[],drops=[],mowers=Array(5).fill(true),selected='shot',removeMode=false,started=false,active=false,gameOver=false,spawned=0,spawnClock=0,last=0,elapsed=0,kills=0,shake=0;
+let cooldowns={sun:0,shot:0,wall:0,frost:0,bomb:0};
+let sun=175,integrity=5,wave=0,plants=[],enemies=[],projectiles=[],particles=[],drops=[],mowers=Array(5).fill(true),selected='shot',removeMode=false,started=false,active=false,gameOver=false,spawned=0,spawnClock=0,last=0,elapsed=0,kills=0,shake=0;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const cardRoot=$('cards');
 plantsDef.forEach(d=>{let b=document.createElement('button');b.className='plant-card';b.dataset.id=d.id;b.innerHTML='<span class="plant-icon">'+d.icon+'</span><strong>'+d.name+'</strong><small>'+d.role+'</small><span class="cost">✦ '+d.cost+'</span><i class="cool"></i>';b.title=d.desc;b.onclick=()=>{selected=d.id;removeMode=false;$('shovel').classList.remove('active');syncCards();say(d.desc)};cardRoot.appendChild(b)});
