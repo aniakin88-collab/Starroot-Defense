@@ -60,3 +60,40 @@ This is a playable-scope starting point, not a commercial-grade release. Its val
 
 ### Immediate engineering implication
 Prioritize scalable data-driven plant, enemy, level, loadout, and progression systems. Expand content in quality-controlled batches; do not use reskins or repetitive levels to hit counts.
+
+
+## 2027-01-01 — First Light inline-script syntax guard
+
+### Architecture and roadmap review
+- Reviewed README.md, docs/GAME_DESIGN.md, docs/ROADMAP.md, docs/CHAT_DECISIONS.md, docs/GROK_AGENT_HANDOFF.md, the current develop prototype, and the newer First Light v0.3 pull request.
+- The v0.3 branch adds five plant roles, six waves, enemy variants, resource motes, recharge timers, defender attacks, and a Node test/CI workflow.
+- A source inspection found a literal escaped newline between the cooldown object and the following top-level `let` declaration in `index.html`. That sequence is invalid JavaScript and would prevent the browser game from starting.
+
+### Changes committed
+- `index.html` — replaced the literal backslash-n sequence with a real statement boundary so the inline game script can parse.
+- `tests/first-light.test.mjs` — added a Node built-in `vm.Script` parse check for the inline browser script. This guards against syntax errors that structural string-presence tests miss.
+- `docs/PROJECT_LOG.md` — recorded this defect, the fix, verification limits, and next task.
+
+### Branch and commits
+- Branch: `feature/first-light-script-parse-guard`.
+- Base: `dev/visual-gameplay-pass` (preserves the newer First Light v0.3 work; no existing branch was rewritten).
+- Source fix: `ec9e5772b6457239f4c9e69bc90709778f017a8a`.
+- Syntax regression test: `f1b49f0825c648142a2d2c6a6e9d207c5c138a30`.
+- Project-log commit: see latest branch head / pull request comparison.
+
+### Verification performed
+- Confirmed the exact escaped-newline defect existed in the fetched source before editing.
+- Confirmed the source replacement removed that exact sequence.
+- GitHub accepted both source and test commits.
+- Re-read the changed source and test files after writing.
+- The feature branch is configured to trigger the existing First Light workflow on feature-branch pushes; workflow result must be checked separately before claiming tests passed.
+
+### Not run / limitations
+- The Node test runner was not executed inside this connector session.
+- No browser runtime, visual QA, gameplay balancing, or production packaging was performed here.
+- The new parse test is authored but not yet reported as passing.
+- This branch does not resolve broader simulation issues such as random lane assignment, defender target ordering, or campaign/save architecture.
+
+### Next concrete task
+- Confirm the GitHub Actions run for this branch and inspect its exact job result.
+- Then extract enemy lane movement, defender collision/attack, projectile hit resolution, and lane-breach handling into deterministic pure functions with behavior-level tests. Keep rendering and animation separate from simulation state.
