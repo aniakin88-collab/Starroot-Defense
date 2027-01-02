@@ -42,7 +42,12 @@ test("all planted defenders can be attacked and destroyed by lane enemies", () =
 });
 
 test("inline browser JavaScript parses without syntax errors", () => {
-  const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
-  assert.ok(match, "expected one inline game script");
-  assert.doesNotThrow(() => new Script(match[1], { filename: "index.html:inline-script" }));
+  const openTag = "<script>";
+  const closeTag = "</script>";
+  const start = html.indexOf(openTag);
+  const end = html.lastIndexOf(closeTag);
+  assert.notEqual(start, -1, "expected an inline game script");
+  assert.ok(end > start + openTag.length, "expected a closing script tag");
+  const source = html.slice(start + openTag.length, end);
+  assert.doesNotThrow(() => new Script(source, { filename: "index.html:inline-script" }));
 });
