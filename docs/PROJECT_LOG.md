@@ -126,3 +126,41 @@ Prioritize scalable data-driven plant, enemy, level, loadout, and progression sy
 ### Next concrete task
 - Inspect the Actions run triggered by commit `7a26bd7693b73e29e6c12ffb3e26dac91187678d`; if it passes, record exact test count and artifact result.
 - Then add behavior-level tests for enemy blocking/attack, projectile hits, and lane breaches, keeping simulation rules independent of rendering. Browser interaction and full release readiness remain outstanding.
+
+
+## 2027-01-02 — Deterministic enemy blocking and movement rules
+
+### Architecture and roadmap review
+- Reviewed the First Light v0.3 source, README, game design, production roadmap, Node test command, and GitHub Actions workflow.
+- Confirmed the current browser prototype keeps simulation and rendering in one inline script. This increment deliberately extracts small pure combat decisions inside that script so the existing no-build browser delivery remains intact.
+- Reviewed PR #6 and the follow-up QA PR #7. The latter corrects the test-harness regex failure, but no workflow run was returned for its commit during this pass; its test result remains unverified.
+
+### Changes committed
+- `index.html` — added `defenderAtEnemyColumn` to make the lane/column blocking lookup explicit and reusable; added `enemyAdvanceDistance` to centralize normal versus slowed movement and clamp negative frame deltas to zero; integrated both helpers into the live enemy update path.
+- `tests/combat-rules.test.mjs` — added behavior tests for same-lane/same-column blocking, non-matching defenders, normal movement, slowed movement, and nonnegative time-step handling. Tests extract the actual helper declarations from the inline game script and execute them with Node's VM.
+- `docs/PROJECT_LOG.md` — recorded this pass and its verification limits.
+
+### Branch and commits
+- Branch: `feature/deterministic-combat-step`.
+- Base: `qa/fix-first-light-test-harness-20270101` (preserves the corrected inline-script test harness without changing shared history).
+- Gameplay integration commit: `714e77a8d1a2bb3ce72658c575be0b4c055a8c5d`.
+- Nonnegative delta correction: `1d3b85da7f08e6f681129bb2e0608dae4049b015`.
+- Behavior tests: `6c9400e3f2626c80ef53421062b613e168c887c7`, refined in `d51936304d145e42a68b120e649800aed97c23c0`.
+- Project log commit: recorded in the final branch head / PR comparison.
+
+### Verification performed
+- Re-read the modified `index.html`, new behavior test, and this log from GitHub after writing.
+- Confirmed the game update loop calls both extracted helpers.
+- Confirmed the new tests exercise the exact helper declarations used by the game, rather than a separately copied implementation.
+- Compared the feature branch with its base; exact ahead/behind and changed-file counts are recorded in the pull request.
+- Queried Actions for the prior QA harness correction; no run was returned for that commit. A new PR-targeted workflow run must be checked after opening this PR.
+
+### Not run / limitations
+- Node test execution was not available in this connector session.
+- No browser runtime, manual gameplay test, performance profiling, or visual QA was performed.
+- The inline single-file architecture remains; this is a contained combat-rule extraction, not a full simulation/rendering separation.
+- No claim is made that the new tests pass until GitHub Actions reports a successful run.
+
+### Next concrete task
+- Confirm the PR-triggered Node test workflow and record the exact test count.
+- Next, extract and test projectile collision/damage resolution and lane-breach/emergency-defense outcomes as pure rules, then move the broader simulation out of the rendering loop in a controlled follow-up.
