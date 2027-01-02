@@ -97,3 +97,32 @@ Prioritize scalable data-driven plant, enemy, level, loadout, and progression sy
 ### Next concrete task
 - Confirm the GitHub Actions run for this branch and inspect its exact job result.
 - Then extract enemy lane movement, defender collision/attack, projectile hit resolution, and lane-breach handling into deterministic pure functions with behavior-level tests. Keep rendering and animation separate from simulation state.
+
+
+## 2027-01-01 — CI failure reproduced and test harness corrected
+
+### Reproduced issue
+- Inspected GitHub Actions run 13 for commit `0f72445b647faf48a847dbb6b7aa3ac0cd98f761` on `feature/first-light-script-parse-guard`.
+- Exact command: `npm test` (Node v22.24.0; npm 10.9.9).
+- The run failed before executing any subtests: `tests/first-light.test.mjs:45` raised `SyntaxError: Invalid regular expression flags`.
+- Root cause: the newly added inline-script extraction regex was over-escaped in the committed JavaScript source (`[\\\\s\\\\S]` and `<\\\\/script>`), so the test file itself could not be parsed. This was a real regression in the QA test harness, not a game runtime failure.
+
+### Scoped correction
+- Branch: `qa/fix-first-light-test-harness-20270101`, created from the exact PR #6 head commit `0f72445b647faf48a847dbb6b7aa3ac0cd98f761`.
+- `tests/first-light.test.mjs`: replaced the fragile, over-escaped regular expression with explicit opening/closing script-tag index checks and `String.slice`, then passed the extracted source to Node's `vm.Script`.
+- This retains the syntax-regression intent while removing regex delimiter/escape ambiguity.
+- Test correction commit: `7a26bd7693b73e29e6c12ffb3e26dac91187678d`.
+- `docs/PROJECT_LOG.md`: this entry records the reproduced failure, exact CI evidence, fix, and pending verification.
+
+### Verification and limitations
+- Retrieved the failing Actions job log and confirmed the failure line, exception, Node version, and command.
+- Re-read the corrected test source after the write.
+- GitHub accepted the test correction commit.
+- A new Actions run is expected from the branch push; its result has not yet been queried/observed in this pass. Do not call the corrected test passing until that run completes successfully.
+- No local `npm test`, typecheck, build, or browser playtest was run in this connector session. The repository's current root package manifest exposes `npm test` only; no typecheck or build scripts were found on the inspected First Light base.
+- The existing First Light workflow is present (run name: `Starroot Defense v0.3 build validation`); the guessed path `.github/workflows/test.yml` was not found, so no claim is made about that exact workflow filename.
+- Repository metadata currently reports visibility `public`, despite the task's description as private. No visibility setting was changed.
+
+### Next concrete task
+- Inspect the Actions run triggered by commit `7a26bd7693b73e29e6c12ffb3e26dac91187678d`; if it passes, record exact test count and artifact result.
+- Then add behavior-level tests for enemy blocking/attack, projectile hits, and lane breaches, keeping simulation rules independent of rendering. Browser interaction and full release readiness remain outstanding.
