@@ -35,8 +35,8 @@ test("enemy movement is consistently reduced while slowed", () => {
   assert.equal(enemyAdvanceDistance(20, 1.2, 0.5), 4.8);
 });
 
-test("slow movement expires at zero and negative time steps do not advance backwards", () => {
+test("slow movement expires at zero and negative time steps are clamped", () => {
   assert.equal(enemyAdvanceDistance(20, 0, 0), 0);
   assert.equal(enemyAdvanceDistance(20, -0.1, 0.5), 10);
-  assert.equal(enemyAdvanceDistance(20, 2, -0.5), -4.8);
+  assert.equal(enemyAdvanceDistance(20, 2, -0.5), 0);
 });
